@@ -101,8 +101,11 @@ Climate Data Scientist topic.
   figures already in the repository. How to compile the paper outside the
   repository is now in `README.md`.
 - `README.md`: removed references to the audit branch and to this file.
-- The CI workflow still runs only on the audit branch or when started by hand,
-  so it does not run on `main`.
+- `.github/workflows/ci.yml` replaced by a smaller check that runs on every push
+  and pull request to `main`: install the requirements (Python 3.12), run the
+  tests, run `python main.py`, and compile `paper/main.tex` with a check that it
+  stays within 5 pages. It no longer builds the deck or the Overleaf zip and never
+  commits.
 
 ## Remaining non-automatable verification
 

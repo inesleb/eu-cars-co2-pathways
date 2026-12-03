@@ -50,6 +50,7 @@ src/
   risk.py             indicative excess-emission exposure in EUR
   visualization.py    all figures
 tests/                pytest checks
+.github/workflows/    at every push to main: runs the tests and main.py, and checks the paper compiles in 5 pages
 paper/                the 5-page paper: main.tex (LaTeX source) and main.pdf
 data/                 input data and the scripts that download it (see data/README.md)
 results/              outputs, rebuilt by main.py: tables/*.csv, figures/*.png, run_info.json

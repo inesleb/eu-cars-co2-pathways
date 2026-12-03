@@ -1,131 +1,33 @@
-name: Reproducibility checks
+name: Tests
 on:
   push:
-    branches: [audit-corrections-2026-12-03]
-  workflow_dispatch:
-concurrency:
-  group: audit-deliverables-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [main]
+  pull_request:
+    branches: [main]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  audit:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
-          python-version: '3.13'
+          python-version: '3.12'   # the minimum the README states
           cache: pip
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Run full test suite (warnings visible)
-        run: python -m pytest -q -ra
-      - name: Probe upstream data APIs without changing tracked data
-        id: upstream
-        continue-on-error: true
-        run: |
-          python data/check_live_sources.py --timeout 20
-      - name: Reproduce tables and figures from tracked inputs
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Run the whole pipeline
         run: python main.py
-      - name: Verify essential outputs exist
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          required = ['results/tables/gaps.csv',
-                      'results/tables/decomposition.csv',
-                      'results/tables/sensitivity.csv',
-                      'results/figures/fig_uncertainty.png',
-                      'results/run_info.json']
-          for file in required:
-              path = Path(file)
-              assert path.is_file() and path.stat().st_size > 0, file
-          print('Essential outputs generated successfully')
-          PY
-      - name: Generate the eight-slide business presentation
-        run: |
-          python presentation/build_slides.py
-          python - <<'PY'
-          from pptx import Presentation
-          deck = Presentation("presentation/eu_cars_business.pptx")
-          assert len(deck.slides) == 8
-          texts = [' '.join(shape.text for shape in slide.shapes if shape.has_text_frame) for slide in deck.slides]
-          assert all(text.strip() for text in texts), 'An empty slide exists'
-          assert any(shape.shape_type == 13 for shape in deck.slides[4].shapes), 'Forecast slide missing figure'
-          assert any(shape.shape_type == 1 for shape in deck.slides[5].shapes), 'Decomposition slide missing editable bars'
-          assert '2029 PHEV draft' in texts[6], 'Draft sensitivity context missing'
-          assert '50% eligible' in texts[6], 'Scenario sensitivity missing'
-          print("Validated 8-slide deck with nonempty text and embedded figures")
-          PY
-      - name: Compile the scientific paper from source
+      - name: Compile the paper and check the 5-page limit
         run: |
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq texlive-latex-extra texlive-fonts-recommended
-          (cd paper && pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/tex-pass1.log && pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/tex-pass2.log) || { tail -100 /tmp/tex-pass1.log; tail -100 /tmp/tex-pass2.log; exit 1; }
-      - name: Inspect scientific paper length and parsability
-        run: |
-          python -m pip install pypdf==6.5.0
-          python - <<'PY'
-          from pypdf import PdfReader
-          reader = PdfReader('paper/main.pdf')
-          count = len(reader.pages)
-          print(f'Scientific paper: {count} pages')
-          assert 1 <= count <= 5, f'Professor permits max 5 pages, found {count}'
-          assert sum(len((page.extract_text() or '').strip()) for page in reader.pages) > 4000
-          PY
-      - name: Prepare Overleaf-uploadable standalone source ZIP
-        run: |
-          mkdir -p /tmp/overleaf-project/figures submission
-          cp paper/main.tex /tmp/overleaf-project/main.tex
-          cp results/figures/*.png /tmp/overleaf-project/figures/
-          (cd /tmp/overleaf-project && zip -q -r "$GITHUB_WORKSPACE/submission/overleaf_source.zip" main.tex figures/)
-          (cd /tmp/overleaf-project && pdflatex -interaction=nonstopmode -halt-on-error main.tex > /tmp/overleaf-proof.log) || { tail -60 /tmp/overleaf-proof.log; exit 1; }
-          python - <<'PY'
-          import zipfile
-          with zipfile.ZipFile('submission/overleaf_source.zip') as archive:
-              names = archive.namelist()
-              assert 'main.tex' in names
-              assert any(name.endswith('fig_uncertainty_paper.png') for name in names)
-              assert any(name.endswith('fig_decomposition_paper.png') for name in names)
-          print('Standalone Overleaf source ZIP verified')
-          PY
-      - name: Commit verified generated deliverables to this branch only
-        if: github.ref == 'refs/heads/audit-corrections-2026-12-03'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/ paper/main.pdf presentation/eu_cars_business.pptx submission/overleaf_source.zip
-          if ! git diff --cached --quiet; then
-            git commit -m "Rebuild verified analytical outputs, paper and presentation [skip ci]"
-            # The branch may have advanced while this run was building.
-            # Rebase only the generated-artifact commit; never force-push.
-            git fetch origin audit-corrections-2026-12-03
-            git rebase origin/audit-corrections-2026-12-03
-            git push origin HEAD:refs/heads/audit-corrections-2026-12-03
-          else
-            echo "All generated deliverables already match branch contents"
-          fi
-      - name: Upload Overleaf source
-        uses: actions/upload-artifact@v6
-        with:
-          name: overleaf-source
-          path: submission/overleaf_source.zip
-          retention-days: 30
-      - name: Upload scientific paper
-        uses: actions/upload-artifact@v6
-        with:
-          name: scientific-paper
-          path: paper/main.pdf
-          retention-days: 30
-      - name: Upload business presentation
-        uses: actions/upload-artifact@v6
-        with:
-          name: business-presentation
-          path: presentation/eu_cars_business.pptx
-          retention-days: 30
-      - name: Upload reproduced analytical outputs
-        uses: actions/upload-artifact@v6
-        with:
-          name: reproduced-results
-          path: results/
-          retention-days: 30
+          cd paper
+          for pass in 1 2; do
+            pdflatex -interaction=nonstopmode -halt-on-error main.tex > latex.log || { tail -50 latex.log; exit 1; }
+          done
+          python -m pip install -q pypdf==6.5.0
+          python -c "from pypdf import PdfReader; n = len(PdfReader('main.pdf').pages); print(f'paper: {n} pages'); assert n <= 5, f'paper is {n} pages, the limit is 5'"
