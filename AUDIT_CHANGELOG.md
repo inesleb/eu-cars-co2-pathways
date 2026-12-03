@@ -1,9 +1,9 @@
-# Final audit and implementation changelog — 3 December 2026
+# Audit changelog, 3 December 2026
 
-**Strict repository scope:** All edits in this audit were made only on the fork
-`camille-tanguy/eu-cars-co2-pathways`, branch `audit-corrections-2026-12-03`.
-Neither the fork's `main` nor the upstream group repository was changed.
-No pull request was created.
+**Scope:** These changes were made on the fork
+`camille-tanguy/eu-cars-co2-pathways`, branch `audit-corrections-2026-12-03`,
+and merged into the group repository's `main` through pull request #1 on
+3 December 2026.
 
 ## Changes implemented
 
@@ -82,7 +82,7 @@ Node deprecation notices were distinct from these Python warnings.
 | Tracked, reusable model inputs and results | `data/`, `results/`, `config.yaml` | Met |
 | Methods section, architecture diagram and sources | `paper/main.tex` | Met |
 | Scientific paper in Overleaf, maximum 5 pages | `paper/main.tex`, `paper/main.pdf` | Five-page PDF verified by CI; actual Overleaf workspace cannot be verified |
-| Business presentation 7–10 slides | `presentation/build_slides.py`, `presentation/eu_cars_business.pptx` | Eight-slide PPTX created and parsed |
+| Business presentation 7–10 slides | `presentation/build_slides.py`, `presentation/eu_cars_business.pptx` | Eight-slide PPTX generated; the group's submitted deck is prepared separately |
 | Role-specific value proposition in slides | Slides 1, 4 and 8 | Met in presentation content |
 | Fully reproduce results | CI workflow | Verified for tracked inputs when full workflow passes |
 | Submit by 6 December 2026 | Outside repository | Not verifiable; the user must submit |
@@ -91,6 +91,18 @@ The prior `Projects Resources(1).pdf` is a menu of proposed topics,
 not a mandatory requirement to analyse agriculture, buildings or
 asset-level Climate VaR. No such added work is needed for this approved
 Climate Data Scientist topic.
+
+## After the merge
+
+- `paper/main.tex`: the repository link points to the group repository again
+  (https://github.com/inesleb/eu-cars-co2-pathways); fixed a sentence starting in
+  lower case; removed the IPCC reference, which was no longer cited.
+- `submission/` removed: `overleaf_source.zip` only duplicated `paper/main.tex` and
+  figures already in the repository. How to compile the paper outside the
+  repository is now in `README.md`.
+- `README.md`: removed references to the audit branch and to this file.
+- The CI workflow still runs only on the audit branch or when started by hand,
+  so it does not run on `main`.
 
 ## Remaining non-automatable verification
 

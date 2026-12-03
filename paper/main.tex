@@ -11,6 +11,7 @@
 \usepackage{caption}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{titlesec}
@@ -31,7 +32,7 @@
 \large Electrification versus combustion-engine efficiency, a reproducible scenario pipeline}
 \author{Charlotte Le Bihan, In\`es Lebard, Camille Tanguy, Oc\'eane Tanios\\[0.2em]
 \small Research and Emerging Topics in Data Science \textperiodcentered{} Role: Climate Data Scientist\\
-\small Code, data and full results tables: \href{https://github.com/camille-tanguy/eu-cars-co2-pathways/tree/audit-corrections-2026-12-03}{GitHub: reproducible audit branch}}
+\small Code, data and full results tables: \url{https://github.com/inesleb/eu-cars-co2-pathways}}
 \date{\vspace{-1.2em}}
 
 \begin{document}
@@ -39,14 +40,14 @@
 \vspace{-0.6cm}
 
 \begin{abstract}
-\noindent EU law requires the average \cotwo{} emitted per kilometre by new cars to fall from 93.6\,\gkm{} in 2025 to 49.5 in 2030 and zero in 2035. We measure how far the EU market is from that path, and how much of the gap electric cars, rather than cleaner petrol and diesel cars, must close. From official registration data (10.6 million new cars in 2025), we project the mix of powertrains under three scenarios, two of them from the International Energy Agency (IEA), with 5,000 random draws, and attribute every change to its causes. At the 2021--2025 pace, new cars average 85.5\,\gkm{} in 2030 (90\% interval 70.6--100.1), 36\,\gkm{} above target. Under the IEA's Stated Policies they reach 48.0, with 61\% of simulated draws below the target, falling to 9\% under illustrative blanket PHEV test multipliers. Electric cars explain 72\% of the 2021--2025 fall and 94--96\% of the projected fall; combustion cars alone would have to improve at least nine times faster than since 2021.
+\noindent EU law requires the average \cotwo{} emitted per kilometre by new cars to fall from 93.6\,\gkm{} in 2025 to 49.5 in 2030 and zero in 2035. We measure how far the EU market is from that path, and how much of the gap electric cars, rather than cleaner petrol and diesel cars, must close. From official registration data (10.6 million new cars in 2025), we project the mix of powertrains under three scenarios, two of them from the International Energy Agency (IEA), with 5,000 random draws, and split every change between its drivers. At the 2021--2025 pace, new cars average 85.5\,\gkm{} in 2030 (90\% interval 70.6--100.1), 36\,\gkm{} above target. Under the IEA's Stated Policies they reach 48.0, with 61\% of simulated draws meeting the target, falling to 9\% under the new test rules for plug-in hybrids. Electric cars explain 72\% of the 2021--2025 fall and 94--96\% of the projected fall; combustion cars alone would have to improve at least nine times faster than since 2021.
 \end{abstract}
 
 \section{Introduction}
 
 The EU's main lever on car emissions is a \cotwo{} standard for new cars. Regulation (EU) 2019/631, as amended in 2023, sets targets for the average \cotwo{} of all new cars registered in a year: 93.6\,\gkm{} for 2025--2029, 49.5 for 2030--2034 and 0 from 2035 \cite{reg2019,reg2023}. Emissions are measured on the official laboratory test (WLTP), and carmakers whose average exceeds their target pay a premium for every gram above it and every car sold. In December 2025 the Commission proposed relaxing 2035 from zero to a 90\% cut, about 11\,\gkm{} \cite{iea2026}. The IEA's Global EV Outlook 2026 (GEVO) translates these policies into electric-car sales paths under two scenarios: Current Policies (CPS, only the law in force) and Stated Policies (STEPS, which also includes the proposed relaxation) \cite{iea2026}.
 
-The EEA reports each year the fleet's average \cotwo{} and comments on what moved it \cite{eea2026}, and the IEA projects electric-car sales \cite{iea2026}. Neither translates the IEA sales scenarios into the regulated \cotwo{} average, or measures how much of the remaining gap each lever would have to close. For that we use decomposition analysis, the standard way of splitting a change in an energy or emissions indicator between its causes \cite{ang2004}. Plug-in hybrids need care in that split, because field studies find they emit two to four times their official values in real use \cite{plotz2020}.
+The EEA reports each year the fleet's average \cotwo{} and comments on what moved it \cite{eea2026}, and the IEA projects electric-car sales \cite{iea2026}. The European Court of Auditors found that the fall in new-car \cotwo{} since 2020 came mainly from electric cars, while real-world emissions of combustion cars have not dropped \cite{eca2024}. Transport \& Environment expects 47\% battery-electric sales in 2030 under current rules \cite{te2026}. None of these translates the IEA sales scenarios into the regulated \cotwo{} average, or measures how much of the remaining gap each lever would have to close. For that we use decomposition analysis, the standard way of splitting a change in an energy or emissions indicator between its drivers \cite{ang2004}. Plug-in hybrids need care in that split, because field studies find they emit two to four times their official values in real use \cite{plotz2020}.
 
 We ask two questions. (Q1) How far is the EU new-car market from the \cotwo{} trajectory implied by these scenarios and by EU standards, in 2030 and 2035? (Q2) How much of that gap comes from electrification versus more efficient combustion-engine cars? Our contribution as data scientists is a reproducible pipeline that answers both from public data. Table~\ref{tab:terms} defines the terms used throughout.
 
@@ -72,7 +73,7 @@ NEDC & Older lab test, lower values & \gkm & Grams of \cotwo{} per kilometre \\
 
 The EEA publishes one record per new-car model version and country, about 30 million rows a year. We add them up on the EEA's public database to one row per year, country, fuel type and fuel mode (3,806 rows for the EU-27), keeping the number of cars and their average \cotwo, mass and engine power. We classify each car as BEV, PHEV, HEV (from the fuel mode, from 2019) or ICE. WLTP values exist for all cars from 2020; for 2010--2018 we convert the older NEDC values with the ratio 1.207 measured on cars tested both ways, and use them only as context. Table~\ref{tab:data} lists the inputs.
 
-Our figures match three independent references: the IEA's EU EV shares (within 0.7 points every year 2017--2025), the EEA's published 2019--2023 fall in average \cotwo{} ($-28\%$, ours $-27.2\%$), and its NEDC-to-WLTP conversion.
+Our figures match four independent references: the IEA's EU EV shares (within 0.7 points every year 2017--2025), the EEA's published 2019--2023 fall in average \cotwo{} ($-28\%$, ours $-27.2\%$), its provisional 2025 average for the EU, Norway and Iceland (96.7\,\gkm{}, ours 96.9) \cite{eea2026news}, and its NEDC-to-WLTP conversion.
 
 \begin{table}[H]
 \centering\small
@@ -92,39 +93,42 @@ EU regulations \cite{reg2019,reg2023,reg2025} & Targets 93.6\,/\,49.5\,/\,0\,\gk
 
 \subsection{Pipeline}
 
-Figure~\ref{fig:arch} shows the workflow. One command, \texttt{python main.py}, reruns everything in about two seconds and records which version of the code, data and settings produced each result; twenty-one automated tests check the data, model and outputs. A new scenario or data year is a change to the settings file \texttt{config.yaml}, not to the code.
+Figure~\ref{fig:arch} shows the workflow. One command, \texttt{python main.py}, reruns everything in about two seconds and records the code version, settings and input files behind each result. The repository also has 39 automated tests of the data, the model and the outputs. Adding a scenario or a data year only means editing the settings file \texttt{config.yaml}.
 
 \begin{figure}[H]
 \centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[font=\scriptsize,
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=0.8cm, minimum width=2.6cm, inner sep=3pt},
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=3.1cm, minimum height=0.85cm, inner sep=3pt},
   dbox/.style={box, fill=gray!10}, proc/.style={box, fill=blue!7}, obox/.style={box, fill=orange!12},
   arr/.style={-{Stealth[length=4pt]}, thick, gray!70!black}]
-\node[dbox] (eea) at (0, 1.3) {EEA DISCODATA\\\texttt{fetch\_eea.py}};
-\node[dbox] (iea) at (0, 0) {IEA Data Explorer\\\texttt{fetch\_iea.py}};
-\node[dbox] (rep) at (0,-1.3) {IEA report, EU law\\(by hand, cited)};
-\node[proc] (dp)  at (3.9, 1.3) {\texttt{data\_processing}\\EU-27, powertrains,\\yearly drivers};
-\node[proc] (sc)  at (7.8, 0) {\texttt{scenarios}\\2030 EV share,\\PHEV path};
-\node[dbox] (cfg) at (7.8,-1.6) {\texttt{config.yaml}\\all assumptions};
-\node[proc] (mc)  at (11.3, 0) {\texttt{model}\\Monte Carlo\\2025--2035};
-\node[proc] (bt)   at (14.8, 2.5) {\texttt{backtest}\\hide 2024--2025};
-\node[proc] (dec)  at (14.8, 1.2) {\texttt{decomposition}};
-\node[proc] (met)  at (14.8, 0) {\texttt{metrics}};
-\node[proc] (sens) at (14.8,-1.2) {\texttt{sensitivity}, \texttt{risk}};
-\node[obox] (res)  at (18.3, 0.6) {\texttt{results/}\\tables, figures,\\\texttt{run\_info.json}};
+% inputs
+\node[dbox] (eea) at (1.75, 2.7) {EEA DISCODATA\\\texttt{fetch\_eea.py}};
+\node[dbox] (iea) at (6.4, 2.7) {IEA Data Explorer\\\texttt{fetch\_iea.py}};
+\node[dbox] (rep) at (11.05, 2.7) {IEA report, EU law\\(by hand, cited)};
+\node[dbox] (cfg) at (15.7, 2.7) {\texttt{config.yaml}\\all assumptions};
+% processing
+\node[proc] (dp) at (1.75, 1.35) {\texttt{data\_processing}\\EU-27, powertrains, drivers};
+\node[proc] (sc) at (8.725, 1.35) {\texttt{scenarios}\\2030 EV share, PHEV path};
+\node[proc] (mc) at (15.7, 1.35) {\texttt{model}\\Monte Carlo 2025--2035};
+% analyses
+\node[proc] (bt) at (1.75, 0) {\texttt{backtest}\\hide 2024--2025};
+\node[proc] (dec) at (6.4, 0) {\texttt{decomposition}\\Shapley split};
+\node[proc] (met) at (11.05, 0) {\texttt{metrics}\\paths, shares, gaps};
+\node[proc] (sens) at (15.7, 0) {\texttt{sensitivity}, \texttt{risk}\\one change at a time};
+% outputs
+\node[obox, text width=17.1cm, minimum height=0.7cm] (res) at (8.725, -1.2) {\texttt{results/}: tables, figures and \texttt{run\_info.json}};
 \draw[arr] (eea) -- (dp);
-\draw[arr] (dp.east) -| (sc.north);
-\draw[arr] (iea) -- (sc.west);
-\draw[arr] (rep.east) -- (5.8,-1.3) |- (sc.west);
+\draw[arr] (iea) -- (sc);
+\draw[arr] (rep) -- (sc);
 \draw[arr] (cfg) -- (sc);
+\draw[arr] (dp) -- (sc);
 \draw[arr] (sc) -- (mc);
-\draw[arr] (dp.north) |- (bt.west);
-\draw[arr] (mc.east) -- (dec.west);
+\draw[arr] (dp) -- (bt);
+\draw[arr] (mc) -- (dec);
 \draw[arr] (mc) -- (met);
-\draw[arr] (mc.east) -- (sens.west);
-\foreach \n in {bt, dec, met, sens} \draw[arr] (\n.east) -- (res.west);
-\end{tikzpicture}}
+\draw[arr] (mc) -- (sens);
+\foreach \n in {bt, dec, met, sens} \draw[arr] (\n) -- (\n |- res.north);
+\end{tikzpicture}
 \caption{Pipeline: inputs (grey), Python modules run by \texttt{main.py} (blue), outputs (orange).}
 \label{fig:arch}
 \end{figure}
@@ -142,7 +146,7 @@ where $s_t$ is the EV share of sales, $f_t$ the PHEV part of EV sales, and $c^{\
 
 \subsection{Scenarios and uncertainty}
 
-Each scenario is a plausible path for electric-car sales starting from the EEA's 2025 values, defined by the EV share in 2030 and the PHEV part of EV sales (Table~\ref{tab:scen}). Between 2025 and 2035 the EV share follows an S-curve, the shape typical of technology adoption: slow, then fast, then slow. To capture uncertainty we use Monte Carlo simulation: we draw 5,000 plausible values of each uncertain input from the ranges in Table~\ref{tab:scen}, compute the average \cotwo{} for each draw, and report the median, the range that covers 90\% of the draws (the 90\% interval), and the share of draws that meet a target, which we call the chance of meeting it: a probability under our assumptions, not a forecast.
+Each scenario is a plausible path for electric-car sales starting from the EEA's 2025 values, defined by the EV share in 2030 and the PHEV part of EV sales (Table~\ref{tab:scen}). Between 2025 and 2035 the EV share follows an S-curve, the shape typical of technology adoption: slow, then fast, then slow. To capture uncertainty we use Monte Carlo simulation: we draw 5,000 plausible values of each uncertain input from the ranges in Table~\ref{tab:scen}, compute the average \cotwo{} for each draw, and report the median, the range that covers 90\% of the draws (the 90\% interval), and the share of draws that meet a target: a frequency under our assumptions, not a forecast.
 
 \begin{table}[H]
 \centering\small
@@ -160,7 +164,7 @@ Combustion \cotwo & \multicolumn{3}{>{\raggedright\arraybackslash}p{0.77\linewid
 \end{tabularx}
 \end{table}
 
-\subsection{Attributing changes to their causes}
+\subsection{Attributing changes to their drivers}
 
 To answer Q2 we must say how much of a change in the average comes from each ingredient of \eqref{eq:mix}. When several move at once, the answer depends on the order in which they are considered. The Shapley value \cite{shorrocks2013} removes this arbitrariness by averaging each ingredient's effect over every possible order (24 for four ingredients), so the contributions add up exactly to the total change. (The usual method in energy studies \cite{ang2004} would treat the EV share as two factors, since it appears in both terms of \eqref{eq:mix}.) We count the EV share and the PHEV part together as electrification. We apply the method to the observed 2021--2025 change, to each projected change (draw by draw), and to combustion cars themselves, split into mass and \cotwo{} per kg, and into hybrid share and the \cotwo{} of each type. Finally, we work backwards from \eqref{eq:mix} to find the EV share, or the combustion-car \cotwo, that would meet a target.
 
@@ -172,11 +176,11 @@ To test the model we run a back-test: we pretend it is the end of 2023, predict 
 
 \subsection{Distance to the trajectory (Q1)}
 
-At the current pace (Figure~\ref{fig:fan}, Table~\ref{tab:main}) the market is 36\,\gkm{} above the 2030 target (90\% interval 21--51) and 73\,\gkm{} above the 2035 target in force. Within the chosen distributions, 1\% of Slow draws, 61\% of STEPS draws and almost all CPS draws meet the 2030 target; these are conditional simulation frequencies, not calibrated policy forecasts. STEPS ends near the proposed 11\,\gkm{}, matching the proposed 90\% cut rather than current law's 100\%; only CPS approaches zero, and none reaches exactly 0 because some plug-in hybrids remain. The 2025 average (98.5\,\gkm) is already above the 93.6 target, though compliance is per carmaker and averaged over 2025--2027 \cite{reg2025}. As a check, STEPS reaches 86\% battery-electric sales in 2035, in line with the IEA's ``above 85\%'' for the EU, a figure the model was not fitted to.
+At the current pace (Figure~\ref{fig:fan}, Table~\ref{tab:main}) the market is 36\,\gkm{} above the 2030 target (90\% interval 21--51) and 73\,\gkm{} above the 2035 target in force. Under our input distributions, 1\% of Slow draws, 61\% of STEPS draws and all CPS draws meet the 2030 target. STEPS ends near the proposed 11\,\gkm{}, matching the proposed 90\% cut rather than current law's 100\%; only CPS approaches zero, and none reaches exactly 0 because some plug-in hybrids remain. The 2025 average (98.5\,\gkm) is already above the 93.6 target, though compliance is per carmaker and averaged over 2025--2027 \cite{reg2025}. As a check, STEPS reaches 86\% battery-electric sales in 2035, in line with the IEA's ``above 85\%'' for the EU, a figure the model was not fitted to. Its 2030 battery-electric share, 52\% (90\% interval 46--58\%), is close to the 47\% that Transport \& Environment expects under current rules \cite{te2026}.
 
 \begin{table}[H]
 \centering\small
-\caption{Average \cotwo{} of new cars (\gkm): median, 90\% interval, and share of draws that meet the target. $^*$Sensitivity case: official PHEV \cotwo{} rises under the new test rules.}
+\caption{Average \cotwo{} of new cars (\gkm): median, 90\% interval, and share of draws that meet the target. $^*$Sensitivity case: official PHEV \cotwo{} rises under the new test rules (approximate multipliers).}
 \label{tab:main}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
@@ -193,9 +197,9 @@ IEA STEPS, new PHEV rules$^*$ & 55.7 (48.2--64.2) & 9\% & 15.2 (10.1--24.0) & 11
 \end{tabular}
 \end{table}
 
-Plug-in hybrids can be counted three ways. The figures above, like all results not marked otherwise, use their 2025 official \cotwo{}. Adopted utility-factor revisions from 2026 and 2028 assume less electric driving \cite{reg2023b}; our illustrative fleet-average emissions multipliers of 2 and 2.86 are inferred from reported discrepancies \cite{plotz2025}, not factors stated in the law. the target uses official values, so this is the count that matters for compliance. Real-world emissions are higher still, about 4 times the 2025 official value \cite{plotz2025}, which matters for the climate but not for the target. We keep the new rules as a sensitivity case because the multipliers are approximate, but they change the answer: under STEPS the 2030 average rises to 55.7\,\gkm{} and the fraction of draws meeting the target falls from 61\% to 9\% (Table~\ref{tab:main}, last row).
+Plug-in hybrids can be counted three ways. The figures above, like all results not marked otherwise, use their 2025 official \cotwo{}. Under the new test rules, adopted for all new cars from 2026 and 2028, official values assume less electric driving \cite{reg2023b}; we approximate their effect with multipliers of 2 and 2.86 on the 2025 official value, inferred from reported discrepancies \cite{plotz2025} rather than stated in the law. Because the target uses official values, this second count is the one that matters for compliance. Real-world emissions are higher still, about 4 times the 2025 official value \cite{plotz2025}, which matters for the climate but not for the target. We keep the new rules as a sensitivity case because the multipliers are approximate, but they change the answer: under STEPS the 2030 average rises to 55.7\,\gkm{} and the share of draws meeting the target falls from 61\% to 9\% (Table~\ref{tab:main}, last row).
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=0.8\linewidth]{fig_uncertainty_paper.png}
 \caption{Average \cotwo{} of new EU-27 cars, observed (2010--2018 converted from NEDC) and projected. Lines are medians; shaded bands cover 50\% and 90\% of the 5,000 draws. Dashed: EU targets in force, reaching 0 in 2035; diamond: the proposed 11\,\gkm.}
@@ -206,7 +210,7 @@ Plug-in hybrids can be counted three ways. The figures above, like all results n
 
 Of the observed 17.3\,\gkm{} fall in 2021--2025 (Figure~\ref{fig:dec}), electrification explains 72\% (more EVs 66\%, BEVs replacing PHEVs 6\%), cleaner combustion cars 25\% and cleaner PHEVs 3\%. In the projections, electrification drives 94\% of the 2025--2030 fall under STEPS and 96\% under CPS; at the Slow pace the combustion share rises to 31\%, but of a small fall (13\,\gkm). Working backwards from \eqref{eq:mix}: at the Slow EV share, combustion cars would need to reach 70\,\gkm{} in 2030, a cut of 12.3\,\gkm{} per year, nine times the 1.35 observed. Alternatively the EV share would need to reach 67\% instead of 35\%. STEPS gets there with today's PHEV values (65\% against 64\%), but not under the new rules, which raise the bar to 71\%.
 
-\begin{figure}[H]
+\begin{figure}[!tb]
 \centering
 \includegraphics[width=0.8\linewidth]{fig_decomposition_paper.png}
 \caption{Where the fall in average \cotwo{} comes from: contribution of each factor in \gkm{} (negative = reduction), averaged over draws. The contributions add up to the total shown.}
@@ -217,9 +221,9 @@ Mass and powertrain data show why combustion cars improve slowly: their \cotwo{}
 
 \subsection{Uncertainty and validation}
 
-Which scenario the market follows matters more than the uncertainty within a scenario: in 2030, Slow and CPS are 62\,\gkm{} apart, while the 90\% interval within a scenario is 18--30\,\gkm{} wide. Within STEPS, the input that drives the range is the 2030 EV share: if the market is large (13.0 million cars), the same 7 million EVs are a smaller share and the 2030 median rises by 13.7\,\gkm; if it is small (9.3 million), it falls by 12.2. Counting PHEVs at their real-world emissions adds 12.5, keeping the PHEV part at 36\% adds 3.3 (chance of meeting the target 61\% $\to$ 37\%), and halting or doubling combustion-car progress moves it by only about 2\,\gkm.
+Which scenario the market follows matters more than the uncertainty within a scenario: in 2030, Slow and CPS are 62\,\gkm{} apart, while the 90\% interval within a scenario is 18--30\,\gkm{} wide. Within STEPS, the input that drives the range is the 2030 EV share: if the market is large (13.0 million cars), the same 7 million EVs are a smaller share and the 2030 median rises by 13.7\,\gkm; if it is small (9.3 million), it falls by 12.2. Counting PHEVs at their real-world emissions adds 12.5, keeping the PHEV part at 36\% adds 3.3 (share of draws meeting the target 61\% $\to$ 37\%), and halting or doubling combustion-car progress moves it by only about 2\,\gkm.
 
-In the back-test, the model misses 2024 by $-4.1$\,\gkm{} and 2025 by $+2.0$, and the straight-line trend misses them by $-4.9$ and $+0.5$. Both years fall inside both 90\% intervals, but with three training years these are about 40\,\gkm{} wide. Over two years our model is no more accurate than a simple trend, but it can take policy scenarios as inputs and explain results by cause.
+In the back-test, the model misses 2024 by $-4.1$\,\gkm{} and 2025 by $+2.0$, and the straight-line trend misses them by $-4.9$ and $+0.5$. Both years fall inside both 90\% intervals, but with three training years these are about 40\,\gkm{} wide. Over two years our model is no more accurate than a simple trend, but it can take policy scenarios as inputs and split results by driver.
 
 \subsection{Cost of the gap}
 
@@ -227,29 +231,42 @@ Valued at the \texteuro{}95 premium with today's official PHEV values, the marke
 
 \section{Discussion and conclusion}
 
-At the 2021--2025 pace, new EU cars miss the 2030 target by about 36\,\gkm; the STEPS median just meets it with 2025 PHEV test values, but exceeds it under our illustrative blanket PHEV multipliers. Electrification accounts for most past progress (72\%) and almost all projected progress, and combustion cars cannot close the gap: their recent gains came mainly from regular hybrids and were half cancelled by heavier cars.
+At the 2021--2025 pace, new EU cars miss the 2030 target by about 36\,\gkm; the STEPS median just meets it with 2025 PHEV test values, but exceeds it under the new PHEV test rules. Electrification accounts for most past progress (72\%) and almost all projected progress, and combustion cars cannot close the gap: their recent gains came mainly from regular hybrids and were half cancelled by heavier cars.
 
 The effort therefore falls on battery-electric sales, whose growth over the next few years is the indicator to watch. Even the STEPS share of about 65\% in 2030, too low under the new PHEV rules, means adding 7.5 points of EV share a year, three times the 2.4 points a year of 2021--2025, while the new test rules take away the cheapest way carmakers had to lower their official average.
 
-The IEA does not publish EU EV shares for 2030: we rebuild the STEPS share from the 7 million figure and the market size, and the CPS share is our S-curve assumption. Since a larger market would probably also mean more EVs, the STEPS range is likely too wide. We reject trend extrapolation for the average but use trends for the Slow EV share and for combustion-car \cotwo{}: these move more smoothly than the average, though five years is a short basis. We draw the two independently. The blanket PHEV multipliers are approximate, not statutory values; some 2025 cars already follow the first step. A late-2026 Commission draft would defer the second utility-factor step for qualifying long-range PHEVs through 2029; the aggregated EEA data cannot estimate the eligible share. This draft does not by itself establish a different 2030 legal average. A lower assumed real-world factor (3.5 rather than 4 \cite{ec2024}) would yield 17\% rather than 9\% of 2030 STEPS draws meeting the target. All scenarios share one combustion-car path, so Q2 is answered from the history, the projected changes and the required levers rather than by comparing scenarios. We work at EU level: country only selects the EU-27, and registration dates are grouped by year. Finally, IEA projections for Europe are applied to the EU-27, the IEA's 2035 EU figures are rounded and include vans, and the 2025 EEA data are provisional.
+Our results concern the official test value of new cars, which is what the law regulates. The climate impact depends on the real-world emissions of the whole fleet: plug-in hybrids emit several times their official values on the road \cite{plotz2025}, and cars stay in use for many years, so the cars sold in 2030 will keep adding to road-transport emissions long after 2030.
+
+The main limitations are:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item The IEA does not publish EU EV shares for 2030: we rebuild the STEPS share from the 7 million figure and the market size, and the CPS share is our S-curve assumption. If a larger market also means more EVs, as seems likely, the STEPS range is too wide.
+\item We reject trend extrapolation for the average but use trends for the Slow EV share and for combustion-car \cotwo{}: these move more smoothly than the average, though five years is a short basis. We draw the two independently.
+\item The new-rules multipliers are approximate, and some 2025 cars already follow the first step. With a lower real-world factor (3.5 rather than 4 \cite{ec2024}), 17\% rather than 9\% of 2030 STEPS draws would meet the target.
+\item A Commission draft of 28 November 2026 would keep the 2025 utility factors until 1 January 2030 for PHEVs with at least 80\,km of electric range, retroactively from 29 November 2026; it still requires approval \cite{ec2026phev}. As it ends before 2030, it leaves our 2030 results unchanged, and the aggregated EEA data cannot tell how many PHEVs would qualify.
+\item All scenarios share one combustion-car path, so Q2 is answered from the history, the projected changes and the required levers rather than by comparing scenarios.
+\item We work at EU level: country only selects the EU-27, and registration dates are grouped by year. IEA projections for Europe are applied to the EU-27, the IEA's 2035 EU figures are rounded and include vans, and the 2025 EEA data are provisional.
+\end{itemize}
 
 \section*{References}
-\begingroup\footnotesize
+\begingroup\footnotesize\raggedright
 \renewcommand{\section}[2]{}% heading printed above, across both columns
 \begin{multicols}{2}
 \begin{thebibliography}{12}\setlength{\itemsep}{0pt}
-\bibitem{ang2004} Ang, B. W. (2004). Decomposition analysis for policymaking in energy: which is the preferred method? \emph{Energy Policy}, 32(9), 1131--1139.
-\bibitem{ec2024} European Commission (2024). First report on real-world \cotwo{} emissions of cars and vans (OBFCM data).
-\bibitem{eea2026} European Environment Agency (2026). \cotwo{} emissions from new passenger cars, DISCODATA. Retrieved 21.10.2026.
-\bibitem{iea2026} International Energy Agency (2026). \emph{Global EV Outlook 2026} and Global EV Data Explorer. Paris: IEA.
-\bibitem{ipcc2010} Mastrandrea, M. D. et al. (2010). \emph{IPCC Guidance Note on Consistent Treatment of Uncertainties}.
+\bibitem{ang2004} Ang, B. W. (2004). Decomposition analysis for policymaking in energy: which is the preferred method? \emph{Energy Policy}, 32(9), 1131--1139. \url{https://doi.org/10.1016/S0301-4215(03)00076-4}
+\bibitem{ec2024} European Commission (2024). First report on real-world \cotwo{} emissions of cars and vans (OBFCM data), COM(2024) 122. \url{https://climate.ec.europa.eu/news-other-reads/news/first-commission-report-real-world-co2-emissions-cars-and-vans-using-data-board-fuel-consumption-2024-03-18_en}
+\bibitem{ec2026phev} European Commission (2026). \emph{Commission prepares for temporary flexibility for plug-in hybrid electric vehicles}. Press release IP/26/2604, 28 November 2026. \url{https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2604}
+\bibitem{eca2024} European Court of Auditors (2024). \emph{Reducing carbon dioxide emissions from passenger cars: finally picking up pace, but challenges on the road ahead}. Special report 01/2024. \url{https://www.eca.europa.eu/ECAPublications/SR-2024-01/SR-2024-01_EN.pdf}
+\bibitem{eea2026} European Environment Agency (2026). \cotwo{} emissions from new passenger cars, DISCODATA. Retrieved 21.10.2026. \url{https://discodata.eea.europa.eu}
+\bibitem{eea2026news} European Environment Agency (2026). Average \cotwo{} emissions from new cars and vans significantly decreased in 2025. News, 25 June 2026. \url{https://www.eea.europa.eu/en/newsroom/news/average-co2-emissions-from-new-cars-and-vans-significantly-decreased-in-2025}
+\bibitem{iea2026} International Energy Agency (2026). \emph{Global EV Outlook 2026} and Global EV Data Explorer. Paris: IEA. \url{https://www.iea.org/reports/global-ev-outlook-2026}
 \bibitem{plotz2020} Pl\"otz, P. et al. (2020). \emph{Real-world usage of plug-in hybrid electric vehicles: fuel consumption, electric driving, and CO\textsubscript{2} emissions}. ICCT and Fraunhofer ISI.
-\bibitem{reg2019} Regulation (EU) 2019/631 (\cotwo{} standards for new cars and vans). OJ L 111, 25.4.2019.
-\bibitem{reg2023} Regulation (EU) 2023/851 amending 2019/631. OJ L 110, 25.4.2023.
-\bibitem{reg2023b} Commission Regulation (EU) 2023/443 amending 2017/1151 (emission type approval). 8.2.2023.
-\bibitem{plotz2025} Pl\"otz, P. et al. (2025). \emph{Regulatory adjustments needed for plug-in hybrid vehicles in Europe}. Policy brief, Fraunhofer ISI, \"Oko-Institut, ifeu.
-\bibitem{reg2025} Regulation (EU) 2025/1214 amending 2019/631 (flexibility for 2025--2027). 17.6.2025.
-\bibitem{shorrocks2013} Shorrocks, A. F. (2013). Decomposition procedures for distributional analysis: a unified framework based on the Shapley value. \emph{Journal of Economic Inequality}, 11(1), 99--126.
+\bibitem{plotz2025} Pl\"otz, P. et al. (2025). \emph{Regulatory adjustments needed for plug-in hybrid vehicles in Europe}. Policy brief, Fraunhofer ISI, \"Oko-Institut, ifeu. \url{https://www.oeko.de/fileadmin/oekodoc/PHEV2025_Policy_Brief_EN_final.pdf}
+\bibitem{reg2019} Regulation (EU) 2019/631 (\cotwo{} standards for new cars and vans). OJ L 111, 25.4.2019. \url{https://eur-lex.europa.eu/eli/reg/2019/631/oj}
+\bibitem{reg2023b} Regulation (EU) 2023/443 (Commission Regulation amending 2017/1151, emission type approval). 8.2.2023. \url{https://eur-lex.europa.eu/eli/reg/2023/443/oj}
+\bibitem{reg2023} Regulation (EU) 2023/851 amending 2019/631. OJ L 110, 25.4.2023. \url{https://eur-lex.europa.eu/eli/reg/2023/851/oj}
+\bibitem{reg2025} Regulation (EU) 2025/1214 amending 2019/631 (flexibility for 2025--2027). 17.6.2025. \url{https://eur-lex.europa.eu/eli/reg/2025/1214/oj}
+\bibitem{shorrocks2013} Shorrocks, A. F. (2013). Decomposition procedures for distributional analysis: a unified framework based on the Shapley value. \emph{Journal of Economic Inequality}, 11(1), 99--126. \url{https://doi.org/10.1007/s10888-011-9214-z}
+\bibitem{te2026} Transport \& Environment (2026). \emph{EV progress report 2026: EV sales and affordability are reaching a tipping point}, 12 March 2026, p.~19. \url{https://www.transportenvironment.org/articles/ev-progress-report-2026}
 \end{thebibliography}
 \end{multicols}
 \endgroup
