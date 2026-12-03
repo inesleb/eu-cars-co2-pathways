@@ -93,7 +93,7 @@ EU regulations \cite{reg2019,reg2023,reg2025} & Targets 93.6\,/\,49.5\,/\,0\,\gk
 
 \subsection{Pipeline}
 
-Figure~\ref{fig:arch} shows the workflow. One command, \texttt{python main.py}, reruns everything in about two seconds and records the code version, settings and input files behind each result. The repository also has 39 automated tests of the data, the model and the outputs. Adding a scenario or a data year only means editing the settings file \texttt{config.yaml}.
+Figure~\ref{fig:arch} shows the workflow. One command, \texttt{python main.py}, reruns everything in about two seconds and records the code version, settings and input files behind each result. The repository also has 39 automated tests of the data, the model and the outputs. Adding a scenario only means editing the settings file \texttt{config.yaml}; a new data year also needs its EEA table name in the download script.
 
 \begin{figure}[H]
 \centering
@@ -233,7 +233,7 @@ Valued at the \texteuro{}95 premium with today's official PHEV values, the marke
 
 At the 2021--2025 pace, new EU cars miss the 2030 target by about 36\,\gkm; the STEPS median just meets it with 2025 PHEV test values, but exceeds it under the new PHEV test rules. Electrification accounts for most past progress (72\%) and almost all projected progress, and combustion cars cannot close the gap: their recent gains came mainly from regular hybrids and were half cancelled by heavier cars.
 
-The effort therefore falls on battery-electric sales, whose growth over the next few years is the indicator to watch. Even the STEPS share of about 65\% in 2030, too low under the new PHEV rules, means adding 7.5 points of EV share a year, three times the 2.4 points a year of 2021--2025, while the new test rules take away the cheapest way carmakers had to lower their official average.
+For policy, the main lever is the growth of battery-electric sales, which is the indicator to watch over the next few years. Even the STEPS share of about 65\% in 2030, too low under the new PHEV rules, means adding 7.5 points of EV share a year, three times the 2.4 points a year of 2021--2025, and in 2024, when Germany ended its subsidy, the EU's EV share fell. Policies on engine efficiency matter much less: halting or doubling combustion-car progress moves the 2030 average by only about 2\,\gkm{}. How plug-in hybrids are counted decides whether the STEPS path meets the target (61\% or 9\% of draws). The new test rules remove the cheapest way carmakers had to lower their official average; the Commission's draft freeze would restore it for long-range models until 2029, but not in 2030. For 2035, the proposed limit of about 11\,\gkm{} is close to where STEPS ends, while the zero target in force would need EV uptake close to the CPS path, which still ends at 1.6\,\gkm{}.
 
 Our results concern the official test value of new cars, which is what the law regulates. The climate impact depends on the real-world emissions of the whole fleet: plug-in hybrids emit several times their official values on the road \cite{plotz2025}, and cars stay in use for many years, so the cars sold in 2030 will keep adding to road-transport emissions long after 2030.
 
