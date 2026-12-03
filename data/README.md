@@ -129,6 +129,7 @@ The in-force values are confirmed by the [EEA indicator page](https://www.eea.eu
 |---|---|---|
 | EU electric share by year (EEA) | IEA EU historical sales share (independent source) | Within 0.7 percentage points in every year 2017–2025 (2025: 27.5% vs 27.0%). Electric and plug-in car counts within a few %. Larger relative gaps before 2016, when the share was below 1.5%. |
 | Fall in average WLTP CO₂, 2019→2023 | EEA indicator page: −28%, flat in 2024 (EU + Norway + Iceland) | Same scope from our file: −27.2%, and 2023→2024 flat (106.5 → 106.8 g/km) |
+| Average WLTP CO₂, 2025 (provisional) | [EEA news, 25 June 2026](https://www.eea.europa.eu/en/newsroom/news/average-co2-emissions-from-new-cars-and-vans-significantly-decreased-in-2025): 96.7 g/km, 10.8 million cars (EU + Norway + Iceland) | Same scope from our file: 96.9 g/km, 10.83 million cars (EU-27 alone: 98.5 g/km) |
 | NEDC→WLTP ratio | EEA's 95 g/km NEDC ≈ 115.1 g/km WLTP (1.21) | 1.21 from cars reporting both values in 2019–2020 |
 | Completeness | Totals computed directly on the EEA server | Every year 2010–2025 present; 2025 = 10,833,597 registrations for the EU-27, Norway and Iceland (10,640,714 for the EU-27) |
 | Reproducibility | Rerunning both scripts on 21 October 2026 | Identical files (EEA yearly totals identical; only fuel-type capitalisation changes between runs) |
