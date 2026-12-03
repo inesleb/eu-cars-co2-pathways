@@ -100,6 +100,12 @@ Climate Data Scientist topic.
 - `submission/` removed: `overleaf_source.zip` only duplicated `paper/main.tex` and
   figures already in the repository. How to compile the paper outside the
   repository is now in `README.md`.
+- `paper/main.tex`: added related work (European Court of Auditors, Transport &
+  Environment), a fourth data check against the EEA's 2025 figure, a paragraph on
+  policy implications and one on the climate meaning of the test values; redrew
+  the pipeline diagram; harmonised terms ("share of draws", "new test rules",
+  "drivers"); ordered the references and added links. `data/README.md` lists the
+  new 2025 check.
 - `README.md`: removed references to the audit branch and to this file.
 - `.github/workflows/ci.yml` replaced by a smaller check that runs on every push
   and pull request to `main`: install the requirements (Python 3.12), run the
