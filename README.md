@@ -101,7 +101,7 @@ All inputs are in `data/` (about 2.3 MB, retrieved 21 October 2026). [`data/READ
 |---|---|
 | `tables/co2_paths.csv` | Average CO₂ 2021–2035: observed, then percentiles per scenario |
 | `tables/powertrain_shares.csv` | Sales share of BEV / PHEV / combustion: observed, then per scenario |
-| `tables/gaps.csv` | 2030 and 2035 gaps to the targets and between scenarios, with the chance of meeting each target |
+| `tables/gaps.csv` | 2030 and 2035 gaps to the targets and between scenarios, with the share of draws meeting each target |
 | `tables/decomposition.csv` | Shapley split of each CO₂ change by factor |
 | `tables/required_levers.csv` | EV share, or combustion-car CO₂, that would meet each target, with today's PHEV values and under the new PHEV test rules |
 | `tables/combustion_profile.csv`, `combustion_drivers.csv` | Combustion cars: mass, power, CO₂ per kg, hybrid share, and what drove their CO₂ |
@@ -135,7 +135,7 @@ We project these drivers rather than the CO₂ curve itself: a straight-line tre
 | Combustion-car CO₂ | Linear trend 2021–2025 (−1.35 g/km per year) with its prediction interval: about 125.5 g/km in 2030 | same draws | same draws |
 | PHEV CO₂ | Fixed at 2025 (32 g/km) | same | same |
 
-STEPS includes the December 2025 proposal to relax 2035 to −90%; CPS keeps current law (−100%). That is why CPS has *more* EVs. Each scenario is 5,000 Monte Carlo draws; every input has its own seeded random stream, so adding a scenario never changes the others. The "chance of meeting" a target is the share of draws that meet it: a probability under these assumptions, not a forecast. Unless marked otherwise, results use today's official PHEV values; the new PHEV test rules are reported next to them where they change a result (sections 5 and 6, and the gap-closing levers below).
+STEPS includes the December 2025 proposal to relax 2035 to −90%; CPS keeps current law (−100%). That is why CPS has *more* EVs. Each scenario is 5,000 Monte Carlo draws; every input has its own seeded random stream, so adding a scenario never changes the others. The share of draws that meet a target is a frequency under these assumptions, not a forecast. Unless marked otherwise, results use today's official PHEV values; the new PHEV test rules are reported next to them where they change a result (sections 5 and 6, and the gap-closing levers below).
 
 Each CO₂ change is split exactly between the four factors with a Shapley decomposition: each factor's contribution is its average effect over every order in which the factors can be switched, so contributions add up to the total and don't depend on an arbitrary order. "Electrification" = EV share + EV mix (BEVs replacing PHEVs).
 
@@ -147,7 +147,7 @@ To add or change a scenario, edit `config.yaml`; no code changes are needed.
 
 ![Average CO₂ of new EU-27 cars, observed 2010-2025 and projected to 2035 by scenario](results/figures/fig_uncertainty.png)
 
-| g/km (WLTP) | 2030 median (90% interval) | Chance of meeting 49.5 | 2035 median (90% interval) | Chance of meeting 11 (proposal) |
+| g/km (WLTP) | 2030 median (90% interval) | Draws meeting 49.5 | 2035 median (90% interval) | Draws meeting 11 (proposal) |
 |---|---|---|---|---|
 | Slow (2021–25 pace) | 85.5 (70.6–100.1) | 1% | 72.5 (44.8–100.3) | 0% |
 | IEA STEPS | 48.0 (39.7–57.3) | 61% | 13.0 (7.8–21.9) | 31% |
@@ -218,9 +218,9 @@ Fit on 2021–2023 only, predict 2024 and 2025, compare with what happened (`bac
 
 ![Sensitivity of the 2030 STEPS result](results/figures/fig_sensitivity.png)
 
-STEPS 2030 (baseline 48.0 g/km, 61% chance of meeting 49.5), one assumption changed at a time:
+STEPS 2030 (baseline 48.0 g/km, 61% of draws meeting 49.5), one assumption changed at a time:
 
-| Assumption | 2030 median | Chance of meeting 49.5 |
+| Assumption | 2030 median | Draws meeting 49.5 |
 |---|---|---|
 | Market size: 13.0M (lower EV share) / 9.3M (higher) | 61.6 / 35.8 | 0% / 100% |
 | PHEV CO₂ at real-world level (4× the 2025 test value) | 60.5 | not comparable* |
@@ -228,11 +228,11 @@ STEPS 2030 (baseline 48.0 g/km, 61% chance of meeting 49.5), one assumption chan
 | PHEV part of EVs stays at 36% | 51.3 | 37% |
 | Combustion cars stop improving / improve twice as fast | 50.0 / 45.8 | 46% / 73% |
 
-\* The target is set on test values. The 4× factor comes from the same study as the new-rules case below (real-world fuel use about 300% above the old official values), so the two are consistent. The [European Commission's first report on real-world CO₂ (March 2024)](https://climate.ec.europa.eu/news-other-reads/news/first-commission-report-real-world-co2-emissions-cars-and-vans-using-data-board-fuel-consumption-2024-03-18_en) found a lower 3.5× for cars registered in 2021; with it, the new-rules case would give 54.2 g/km and a 17% chance instead of 55.7 g/km and 9%.
+\* The target is set on test values. The 4× factor comes from the same study as the new-rules case below (real-world fuel use about 300% above the old official values), so the two are consistent. The [European Commission's first report on real-world CO₂ (March 2024)](https://climate.ec.europa.eu/news-other-reads/news/first-commission-report-real-world-co2-emissions-cars-and-vans-using-data-board-fuel-consumption-2024-03-18_en) found a lower 3.5× for cars registered in 2021; with it, the new-rules case would give 54.2 g/km with 17% of draws meeting the target, instead of 55.7 g/km and 9%.
 
 \*\* New utility factors ([Commission Regulation (EU) 2023/443](https://eur-lex.europa.eu/eli/reg/2023/443); [explainer by T&E](https://www.transportenvironment.org/discover/eu-to-end-undercounting-of-plug-in-hybrid-emissions/)) assume less electric driving, for all new cars from 2026 and again from 2028. Real-world fuel use is about 300% above the old official values, about 100% above the official values under the first step and about 40% above them under the second ([Plötz et al. 2025, Fraunhofer ISI / Öko-Institut / ifeu](https://www.oeko.de/fileadmin/oekodoc/PHEV2025_Policy_Brief_EN_final.pdf)), so official PHEV CO₂ becomes about 2.0× and then 2.86× its 2025 value. These multipliers are our estimate from that study; the regulation itself only changes the utility factors. Set in `config.yaml` (`phev_new_rules`).
 
-The 2030 result is on the edge of the target, and two things drive it: how many EVs are sold (about ±13 g/km) and how plug-in hybrids are counted. The new PHEV test rules alone move STEPS from a 61% to a 9% chance of meeting the target. Combustion-car assumptions move it by about 2 g/km.
+The 2030 result is on the edge of the target, and two things drive it: how many EVs are sold (about ±13 g/km) and how plug-in hybrids are counted. The new PHEV test rules alone cut the share of STEPS draws meeting the target from 61% to 9%. Combustion-car assumptions move it by about 2 g/km.
 
 `sensitivity.csv` also has two cases for the Commission's draft of 28 November 2026 ([press release IP/26/2604](https://ec.europa.eu/commission/presscorner/detail/en/ip_26_2604)), which would keep the 2025 utility factors until 1 January 2030 for plug-in hybrids with at least 80 km of electric range. The draft is not yet adopted, and our data cannot tell how many plug-in hybrids would qualify, so we assume 50% and 100%. The freeze ends before 2030, so these cases only change 2026–2029; the table includes 2028 and 2029 to show the effect.
 
@@ -244,8 +244,8 @@ Regulation 2019/631 charges €95 per g/km above target per new car. Treating th
 |---|---|---|---|---|---|---|
 | Slow | today's | €7.1bn | €36bn | €73bn | €62bn | **€236bn** (97–386) |
 | Slow | new rules | €14bn | €44bn | €83bn | €72bn | **€299bn** (179–432) |
-| IEA STEPS | today's | 0 | 0 (39% chance of some exposure) | €13bn | €2.0bn | **€13bn** (8–30) |
-| IEA STEPS | new rules | 0 | €6.3bn (91% chance of some exposure) | €15bn | €4.3bn | **€22bn** (10–45) |
+| IEA STEPS | today's | 0 | 0 (39% of draws with some exposure) | €13bn | €2.0bn | **€13bn** (8–30) |
+| IEA STEPS | new rules | 0 | €6.3bn (91% of draws with some exposure) | €15bn | €4.3bn | **€22bn** (10–45) |
 | IEA CPS | today's | 0 | 0 | €1.6bn | 0 | **€1.6bn** (0.4–5.1) |
 | IEA CPS | new rules | 0 | 0 | €2.0bn | 0 | **€2.0bn** (0.8–5.5) |
 
@@ -255,7 +255,7 @@ This is an indicator, not a forecast of fines: it is what the market would pay i
 
 ### How far is the market from the trajectory?
 
-At the 2021–2025 pace it is far off: about 86 g/km in 2030 against a 49.5 g/km target (+36 g/km, 1% chance of meeting it), and still about 73 g/km in 2035. Both IEA scenarios reach the 2030 target with today's official PHEV values: Stated Policies only just (48 g/km, 61% chance), Current Policies comfortably (24 g/km). Once the new PHEV test rules apply, Stated Policies probably misses it (9% chance). Stated Policies ends near the proposed 11 g/km in 2035, and only Current Policies gets close to 0. No scenario reaches exactly 0 g/km, because some plug-in hybrids remain.
+At the 2021–2025 pace it is far off: about 86 g/km in 2030 against a 49.5 g/km target (+36 g/km, 1% of draws meeting it), and still about 73 g/km in 2035. Both IEA scenarios reach the 2030 target with today's official PHEV values: Stated Policies only just (48 g/km, 61% of draws), Current Policies comfortably (24 g/km). Once the new PHEV test rules apply, Stated Policies misses it in most draws (9% meet it). Stated Policies ends near the proposed 11 g/km in 2035, and only Current Policies gets close to 0. No scenario reaches exactly 0 g/km, because some plug-in hybrids remain.
 
 ### How much of the gap comes from each lever?
 
@@ -267,12 +267,12 @@ Which EV path the market follows matters far more than the uncertainty within an
 
 ### What the pipeline adds
 
-The analysis runs from public data to every number above with one command, records what produced each result, and takes a new scenario, a new data year or a different assumption as a change in `config.yaml`. The back-test shows that projecting the drivers is no more accurate than a simple trend over two years, but the driver model can take policy scenarios as inputs and split the result by driver.
+The analysis runs from public data to every number above with one command, records what produced each result, and takes a new scenario or a different assumption as a change in `config.yaml`; a new data year also needs its EEA table name in `data/eea/fetch_eea.py`. The back-test shows that projecting the drivers is no more accurate than a simple trend over two years, but the driver model can take policy scenarios as inputs and split the result by driver.
 
 ## Limitations
 
 - The IEA does not give EU EV shares for 2030. We rebuild the STEPS share from 7 million cars and the market size, and the CPS share is our own S-curve assumption. This input drives the range (section 5).
-- Plug-in hybrids use their 2025 official test value (32 g/km) in all scenarios. That value is far below real-world use, and the new test rules will raise it from 2026 and 2028; this rise is approximate and shown only as a sensitivity case (section 5), although it changes the 2030 conclusion for STEPS. Some cars registered in 2025 already follow the first step, so the full multiplier may slightly overstate the rise; with the Commission's lower real-world factor (3.5×) the STEPS chance would be 17% rather than 9%.
+- Plug-in hybrids use their 2025 official test value (32 g/km) in all scenarios. That value is far below real-world use, and the new test rules will raise it from 2026 and 2028; this rise is approximate and shown only as a sensitivity case (section 5), although it changes the 2030 conclusion for STEPS. Some cars registered in 2025 already follow the first step, so the full multiplier may slightly overstate the rise; with the Commission's lower real-world factor (3.5×) 17% rather than 9% of STEPS draws would meet the target.
 - Trends use 5 points (2021–2025), and the back-test shows trends on 3 points have very wide bands (section 4). The back-test covers only two held-out years, so it cannot validate the projections to 2035. We reject a trend for the average but use trends for the Slow EV share and for combustion-car CO₂: these drivers move more smoothly than the average. The EV share and combustion-car CO₂ are drawn independently.
 - The STEPS range comes from dividing a fixed 7 million EVs by different market sizes. If a larger market also means more EVs, as seems likely, this range is too wide.
 - All scenarios share one combustion-car path, so they differ only in electrification.
@@ -285,4 +285,4 @@ The analysis runs from public data to every number above with one command, recor
 
 ## Origin
 
-The model was first built in the Lab 5 notebook (`labs/lab5/lab5.ipynb`, 21 October 2026). The pipeline reproduces its numbers exactly when given the same random draws. Its own run differs only by Monte Carlo noise (STEPS 2030: 48.0 g/km in both, 60% vs 61% chance of meeting the target), because each input now has its own random stream.
+The model was first built in the Lab 5 notebook (`labs/lab5/lab5.ipynb`, 21 October 2026). The pipeline reproduces its numbers exactly when given the same random draws. Its own run differs only by Monte Carlo noise (STEPS 2030: 48.0 g/km in both, 60% vs 61% of draws meeting the target), because each input now has its own random stream.
