@@ -84,16 +84,16 @@ also_report: [phev_new_rules]
 scenarios:
   slow:
     label: Slow (2021-25 pace)
-    color: "#2a78d6"
+    color: "#B8502A"
     ev_share: {method: trend}
     phev_part: {method: constant}
   steps:
     label: IEA STEPS
-    color: "#eb6834"
+    color: "#D9A62E"
     ev_share: {method: iea_volume, iea_scenario: STEPS, metric: ev_car_sales}
     phev_part: {method: iea, iea_category: Projection-STEPS}
   cps:
     label: IEA CPS
-    color: "#1baf7a"
+    color: "#1F5038"
     ev_share: {method: scurve, share_end: 0.99}
     phev_part: {method: iea, iea_category: Projection-CPS}
