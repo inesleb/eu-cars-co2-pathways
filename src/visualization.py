@@ -11,8 +11,8 @@ from src import data_processing as dp
 plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.25})
 UNIT = "gCO2/km (WLTP)"
 # categorical slots in fixed order (validated colour-blind-safe for adjacent marks)
-PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948"]
-INK, MUTED = "#0b0b0b", "#52514e"
+PALETTE = ["#1F5F5B", "#7FB3A8", "#8C7B6B", "#D9A62E", "#B8502A", "#4F7F5F", "#2E3F55", "#A3A08F"]
+INK, MUTED = "#14281D", "#5F6F64"
 
 
 def fan_chart(observed, sims, years, cfg, targets, path, figsize=(11, 6.5), title=True):
