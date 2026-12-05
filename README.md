@@ -28,7 +28,7 @@ python main.py --scenario steps  # run only some scenarios, written to results/p
 python main.py --config my.yaml  # run with another set of assumptions
 ```
 
-`python presentation/build_slides.py` builds an eight-slide PowerPoint, `presentation/eu_cars_business.pptx`, with figures and numbers read from the result tables.
+`presentation/business_presentation.pdf` is the business presentation (10 slides); every number in it comes from `results/`.
 
 Results are deterministic: the same config and data give the same numbers. Each run writes `results/run_info.json` with the git commit, seed, package versions and a hash of every input file, so any result can be traced back to what produced it.
 
