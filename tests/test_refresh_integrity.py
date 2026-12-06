@@ -2,7 +2,6 @@
 import importlib.util
 from pathlib import Path
 import requests
-import pandas as pd
 import pytest
 
 

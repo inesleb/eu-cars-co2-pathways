@@ -4,7 +4,7 @@ This project asks how far the EU new-car market is from the CO₂ trajectory imp
 
 It was built for the climate data scientist role, so the deliverable is a reproducible pipeline: one command goes from public data (EEA, IEA, EU law) to every table and figure below.
 
-The 5-page paper is in [`paper/main.pdf`](paper/main.pdf); this README has the full results tables and explains how to run the code. To compile the paper elsewhere (for example in Overleaf), upload `paper/main.tex` with `results/figures/fig_uncertainty_paper.png` and `results/figures/fig_decomposition_paper.png` and compile with pdfLaTeX.
+The 5-page paper is on [Overleaf](https://www.overleaf.com/project/6b154319523fd8cb4c85b97d/share#0ad41f5f909d2c8eafb934a6136aa0504252072d50785c8a) and in [`paper/main.pdf`](paper/main.pdf); this README has the full results tables and explains how to run the code. To compile it yourself, put `paper/main.tex` next to a `figures/` folder holding `results/figures/fig_uncertainty_paper.png` and `results/figures/fig_decomposition_paper.png`, and compile with pdfLaTeX.
 
 ## Short answer
 
