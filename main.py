@@ -22,6 +22,7 @@ from src import backtest as bt
 from src import data_processing as dp
 from src import decomposition as dec
 from src import metrics, risk, sensitivity
+from src import model_selection as ms
 from src import scenarios
 from src import visualization as viz
 
@@ -58,7 +59,7 @@ def run_info(cfg, config_path, out):
         "git_commit": commit,
         "git_dirty": dirty,
         "python": sys.version.split()[0],
-        "packages": {m: __import__(m).__version__ for m in ["numpy", "pandas", "scipy", "matplotlib", "yaml"]},
+        "packages": {m: __import__(m).__version__ for m in ["numpy", "pandas", "scipy", "matplotlib", "yaml", "sklearn"]},
         "config": shown(config_path),
         "config_sha256": sha256(config_path),
         "seed": cfg["seed"],
@@ -125,6 +126,15 @@ def main(argv=None):
     back = bt.backtest(drv, observed, b["train_starts"], b["cutoff"], y["base"],
                        lambda name: scenarios.stream(cfg["seed"], name), cfg["n_draws"])
 
+    # 5b. model selection: rolling-origin cross-validation of the EV-share models (countries + EU total)
+    cv, cv_summary, cv_coverage = ms.run(eea, cfg)
+    # Lecture 4, fix 2: widen the trend's EV-share interval to its cross-validated coverage and rerun
+    band_factor = ms.calibration_factor(cv, y["history_start"])
+    calibrated = ms.calibrated_ranges(cfg, drv, targets, band_factor, horizons)
+    recent = cv_coverage[(cv_coverage.scope == "countries") & (cv_coverage.origins != "all origins")]
+    print(f"model selection: 90% EV-share bands catch {recent.coverage.min():.0%}-{recent.coverage.max():.0%}"
+          f" of outcomes; widened x{band_factor:.2f} for the calibrated-ranges check")
+
     # 6. sensitivity, combustion-car drivers, indicative exposure
     # Include the 2028–2029 window: a proposed PHEV exemption expires at
     # the end of 2029 and therefore has no direct 2030 effect in this model.
@@ -146,6 +156,10 @@ def main(argv=None):
     gaps.to_csv(tables / "gaps.csv", index=False)
     back.to_csv(tables / "backtest.csv", index=False)
     bt.summary(back).to_csv(tables / "backtest_summary.csv", index=False)
+    cv.to_csv(tables / "model_selection_cv.csv", index=False)
+    cv_summary.to_csv(tables / "model_selection.csv", index=False)
+    cv_coverage.to_csv(tables / "model_selection_coverage.csv", index=False)
+    calibrated.to_csv(tables / "calibrated_ranges.csv", index=False)
     sens.to_csv(tables / "sensitivity.csv", index=False)
     profile.to_csv(tables / "combustion_profile.csv")
     comb_drivers.to_csv(tables / "combustion_drivers.csv", index=False)
@@ -164,6 +178,7 @@ def main(argv=None):
                             horizons=[y["target"]], title=False)
     viz.powertrain_chart(shares, cfg, figures / "fig_powertrain_shares.png")
     viz.backtest_chart(back, drv, observed, figures / "fig_backtest.png")
+    viz.model_selection_chart(cv_summary, figures / "fig_model_selection.png")
     if "steps" in sims:
         viz.tornado_chart(sens, "steps", y["target"], dp.target_value(targets, y["target"]),
                           figures / "fig_sensitivity.png", cfg["scenarios"]["steps"]["label"])

@@ -239,3 +239,36 @@ def combustion_chart(profile, start_year, path):
     ax.legend(fontsize=9, frameon=False, loc="lower left")
     fig.savefig(path, dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+def model_selection_chart(summary, path):
+    """Cross-validated error of each EV-share model by forecast horizon: countries, then the EU-27 total."""
+    names = {"naive": "share stays at last value", "linear": "straight line (used by the pipeline)",
+             "loglinear": "exponential", "logit": "S-curve extrapolated",
+             "ridge": "ridge regression (ML)", "random_forest": "random forest (ML)",
+             "gradient_boosting": "gradient boosting (ML)"}
+    colours = {"naive": PALETTE[7], "loglinear": PALETTE[2], "logit": PALETTE[4], "ridge": PALETTE[3],
+               "random_forest": PALETTE[1], "gradient_boosting": PALETTE[6], "linear": INK}
+    scopes = [s for s in ["countries", "EU-27 total"] if s in set(summary.scope)]
+    fig, axes = plt.subplots(1, len(scopes), figsize=(6 * len(scopes), 4.4), squeeze=False)
+    for ax, scope in zip(axes[0], scopes):
+        d = summary[summary.scope == scope]
+        for m, label in names.items():
+            r = d[d.model == m].sort_values("horizon")
+            if r.empty:
+                continue
+            used = m == "linear"
+            ax.plot(r.horizon, r.mae_pp, marker="o", ms=6 if used else 4, lw=3 if used else 1.4,
+                    color=colours[m], label=label, zorder=3 if used else 2)
+        n = d.groupby("horizon").n_forecasts.first()
+        ax.set_xticks(n.index, [f"{h} yr ahead\n(n = {k})" for h, k in n.items()], fontsize=8)
+        ax.set_title("27 EU countries" if scope == "countries" else "EU-27 total", fontsize=10)
+        ax.set_ylim(bottom=0)
+    axes[0][0].set_ylabel("mean absolute error, percentage points of EV share", fontsize=9)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0.5, -0.06))
+    fig.suptitle("Which model predicts the EV share best? Rolling-origin cross-validation, origins 2019-2024",
+                 fontsize=11)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(path, dpi=200, bbox_inches="tight")
+    plt.close(fig)

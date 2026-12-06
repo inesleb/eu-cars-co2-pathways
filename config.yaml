@@ -26,6 +26,20 @@ backtest:
   cutoff: 2023
   train_starts: [2021, 2019]
 
+# Model selection: rolling-origin cross-validation of the EV-share models (src/model_selection.py).
+# For each origin year, every model is fitted on the `window` years up to it and predicts 1-3 years ahead,
+# for each EU-27 country and for the EU total. window = 5 matches the 2021-2025 trend used by the pipeline.
+model_selection:
+  window: 5
+  horizons: [1, 2, 3]
+  first_origin: 2019     # origins 2019..2024: targets up to the last observed year
+  ml:
+    ridge_alpha: 1.0
+    forest_trees: 200
+    min_samples_leaf: 5
+    boosting_trees: 200
+    learning_rate: 0.05
+
 # One-at-a-time sensitivity: each variant reruns every scenario with one assumption changed.
 #   phev_part: replaces each scenario's phev_part spec
 #   co2_phev_factor: multiplies PHEV CO2. 4.0 = real-world level: real-world fuel use is ~300% above the

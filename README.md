@@ -16,8 +16,8 @@ Python 3.12 or later (the pinned SciPy needs it).
 
 ```bash
 pip install -r requirements.txt
-python main.py                   # about 2 seconds: writes every table and figure to results/
-python -m pytest -q              # 39 checks on the data, the model and the outputs
+python main.py                   # a few seconds: writes every table and figure to results/
+python -m pytest -q              # 46 checks on the data, the model and the outputs
 ```
 
 Options:
@@ -46,6 +46,7 @@ src/
   decomposition.py    Shapley split of CO₂ changes; what it would take to meet each target
   metrics.py          tables: CO₂ paths, powertrain shares, gaps
   backtest.py         hide 2024-2025, predict them, compare
+  model_selection.py  cross-validate 7 EV-share models (incl. 3 ML models) on 27 countries
   sensitivity.py      rerun everything with one assumption changed
   risk.py             indicative excess-emission exposure in EUR
   visualization.py    all figures
@@ -75,11 +76,13 @@ flowchart LR
   MC --> RISK[risk]
   SC --> SENS[sensitivity]
   DP --> BT[backtest]
+  DP --> MS[model_selection<br/>cross-validation]
   DEC --> OUT[results/<br/>tables + figures]
   MET --> OUT
   RISK --> OUT
   SENS --> OUT
   BT --> OUT
+  MS --> OUT
 ```
 
 ## Input data
@@ -106,6 +109,9 @@ All inputs are in `data/` (about 2.3 MB, retrieved 21 October 2026). [`data/READ
 | `tables/required_levers.csv` | EV share, or combustion-car CO₂, that would meet each target, with today's PHEV values and under the new PHEV test rules |
 | `tables/combustion_profile.csv`, `combustion_drivers.csv` | Combustion cars: mass, power, CO₂ per kg, hybrid share, and what drove their CO₂ |
 | `tables/backtest.csv`, `backtest_summary.csv` | 2024–2025 predicted from earlier years only, against what happened |
+| `tables/model_selection.csv`, `model_selection_cv.csv` | Cross-validated error of 7 EV-share models per horizon (summary), and every single forecast |
+| `tables/model_selection_coverage.csv` | How often the straight line's 90% band caught the actual EV share |
+| `tables/calibrated_ranges.csv` | Slow scenario rerun with the EV-share band widened to its cross-validated coverage |
 | `tables/sensitivity.csv` | Every scenario rerun with one assumption changed |
 | `tables/exposure.csv` | Indicative excess-emission premiums in EUR |
 | `tables/scenario_inputs.csv`, `drivers_observed.csv`, `observed_co2.csv` | The assumptions and observed inputs behind everything else |
@@ -114,6 +120,7 @@ All inputs are in `data/` (about 2.3 MB, retrieved 21 October 2026). [`data/READ
 | `figures/fig_powertrain_shares.png` | Powertrain mix per scenario |
 | `figures/fig_combustion.png` | Combustion cars: heavier, but cleaner per kg |
 | `figures/fig_backtest.png` | Back-test |
+| `figures/fig_model_selection.png` | Which model predicts the EV share best |
 | `figures/fig_sensitivity.png` | Which assumption moves the 2030 result |
 | `figures/fig_uncertainty_paper.png`, `fig_decomposition_paper.png` | Smaller versions of the fan chart and the 2030 decomposition, sized for the paper |
 
@@ -214,6 +221,50 @@ Fit on 2021–2023 only, predict 2024 and 2025, compare with what happened (`bac
 - Combustion cars beat their trend in 2025 (131.6 against 134.6 predicted, outside the band) as regular hybrids kept gaining share.
 - The driver model can take the IEA scenarios as inputs and split the result by driver; a trend on the total cannot.
 
+#### Model choice: which model should project the EV share?
+
+The Slow scenario projects the EV share with a straight line on 2021–2025. To check that choice, `src/model_selection.py` compares seven models with rolling-origin cross-validation: for each origin year 2019–2024, every model is fitted on the five years up to it and predicts 1–3 years ahead, and the prediction is compared with what happened. Doing this for each of the 27 countries gives 108–162 out-of-sample forecasts per horizon, instead of 4–6 for the EU total alone. The three machine-learning models are trained on all countries at once, only on examples whose target year is before the origin.
+
+![Cross-validated error of the EV-share models](results/figures/fig_model_selection.png)
+
+| Mean absolute error, EV share (points), 27 countries | 1 year ahead | 2 years | 3 years |
+|---|---|---|---|
+| **Straight line (used by the pipeline)** | **4.5** | 7.0 | 9.0 |
+| Ridge regression (ML) | 5.4 | **6.8** | **8.8** |
+| Gradient boosting (ML) | 4.7 | 7.6 | 10.2 |
+| Random forest (ML) | 4.8 | 8.3 | 11.2 |
+| Share stays at last value | 4.9 | 8.3 | 12.2 |
+| S-curve extrapolated from the trend | 7.3 | 13.9 | 18.9 |
+| Exponential | 11.5 | 24.1 | 32.3 |
+
+- The straight line ranks first or second at every horizon. Ridge regression ties with it; random forest and gradient boosting do not beat it beyond one year: with five yearly points per country, flexible models have little more to learn than the trend.
+- Extrapolating an S-curve or exponential growth from the trend overshoots badly, because the 2020–2021 jump makes the growth look faster than it stayed. Our STEPS and CPS S-curves are not extrapolated: they are pinned to an IEA-based 2030 share and a 2035 end point.
+- For the EU total alone (4–6 forecasts per horizon), keeping the last value does slightly better (9.8 against 11.0 points three years ahead), but across countries the same model under-predicts by 12 points on average at three years. The sample is too small to choose on.
+- Combustion-car CO₂ is not cross-validated: consistent WLTP values start in 2019–2020, too short for this test, and that input moves the 2030 result by only about 2 g/km (section 5).
+
+#### Are the 90% bands honest?
+
+A 90% prediction interval should catch about 90% of outcomes. The same cross-validation checks it for the straight line's band, the one the Slow scenario draws its EV share from (`model_selection_coverage.csv`, 27 countries):
+
+| Share of actual EV shares inside the 90% band | 1 year ahead | 2 years | 3 years |
+|---|---|---|---|
+| All origins 2019–2024 | 64% (103 of 162) | 49% (66 of 135) | 46% (50 of 108) |
+| Origins 2021–2024, after the 2020–21 jump | 79% (85 of 108) | 68% (55 of 81) | 74% (40 of 54) |
+
+- **The bands are too narrow.** Even for fits that already include the 2020–2021 jump, as the pipeline's 2021–2025 fit does, they catch 68–79% of outcomes, not 90%. With all origins, most misses are *above* the band: EV sales grew faster than the trend said.
+- Bands fitted on 2015–2019 caught only 6% of outcomes: no trend on pre-2020 data could see the jump coming. This is the same structural break that made the trend on average CO₂ fail (Lab 5).
+- So the Slow scenario's 90% interval understates its uncertainty. The STEPS and CPS ranges come from the market-size spread, not from this band. The combustion-car band uses the same method and cannot be checked (too few years); it is probably too narrow too, but that input matters little (section 5).
+
+**Correction (calibrated ranges).** The pipeline measures how much the band must be widened to catch 90% of outcomes (the 90th percentile of each miss relative to the band's half-width, on the country forecasts from 2021 on): **×1.59**. It then reruns the Slow scenario with its EV-share band widened by that factor (`calibrated_ranges.csv`):
+
+| Slow scenario | 2030 median | 2030 90% interval | Draws meeting 49.5 | 2035 90% interval |
+|---|---|---|---|---|
+| As reported | 85.5 | 70.6–100.1 | 1% | 44.8–100.3 |
+| Calibrated ranges | 85.5 | 62.2–108.0 | 2% | 32.6–111.1 |
+
+The range widens by about 8 g/km on each side, but the conclusion holds: at the current pace the market misses the 2030 target in 98% of draws. We keep the original bands in the main results and report this as a check, because the factor itself rests on six origin years.
+- Country forecasts for the same year share common shocks (such as the 2024 German subsidy cut), so these rates are less precise than their counts suggest.
+
 ### 5. Sensitivity: which assumptions matter
 
 ![Sensitivity of the 2030 STEPS result](results/figures/fig_sensitivity.png)
@@ -273,7 +324,7 @@ The analysis runs from public data to every number above with one command, recor
 
 - The IEA does not give EU EV shares for 2030. We rebuild the STEPS share from 7 million cars and the market size, and the CPS share is our own S-curve assumption. This input drives the range (section 5).
 - Plug-in hybrids use their 2025 official test value (32 g/km) in all scenarios. That value is far below real-world use, and the new test rules will raise it from 2026 and 2028; this rise is approximate and shown only as a sensitivity case (section 5), although it changes the 2030 conclusion for STEPS. Some cars registered in 2025 already follow the first step, so the full multiplier may slightly overstate the rise; with the Commission's lower real-world factor (3.5×) 17% rather than 9% of STEPS draws would meet the target.
-- Trends use 5 points (2021–2025), and the back-test shows trends on 3 points have very wide bands (section 4). The back-test covers only two held-out years, so it cannot validate the projections to 2035. We reject a trend for the average but use trends for the Slow EV share and for combustion-car CO₂: these drivers move more smoothly than the average. The EV share and combustion-car CO₂ are drawn independently.
+- Trends use 5 points (2021–2025), and the back-test shows trends on 3 points have very wide bands (section 4). Cross-validated on 27 countries, the straight line's 90% band catches only 68–79% of EV-share outcomes, so the Slow scenario's intervals are too narrow; widened to their measured coverage (×1.59), its 2030 range becomes 62–108 g/km and 2% of draws meet the target (`calibrated_ranges.csv`). The back-test covers only two held-out years, so it cannot validate the projections to 2035. We reject a trend for the average but use trends for the Slow EV share and for combustion-car CO₂: these drivers move more smoothly than the average. The EV share and combustion-car CO₂ are drawn independently.
 - The STEPS range comes from dividing a fixed 7 million EVs by different market sizes. If a larger market also means more EVs, as seems likely, this range is too wide.
 - All scenarios share one combustion-car path, so they differ only in electrification.
 - IEA Europe projections are applied to the EU-27. The IEA projects Europe only, which includes the UK, Norway, Iceland and Switzerland, so the 2035 PHEV part (4.2% STEPS, 0.7% CPS) is a Europe number used for the EU. In 2025 plug-ins were 33% of EV sales in Europe and 35% in the EU. Each extra point of PHEV part in 2030 adds about 0.2 g/km.

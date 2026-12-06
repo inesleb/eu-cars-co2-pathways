@@ -30,7 +30,11 @@ def ev_share_draws(spec, drv, cfg, rng):
 
     if spec["method"] == "trend":
         draws, f = model.trend_draws(drv.ev_share.loc[y["history_start"]:y["base"]], y["target"], rng, n)
-        return np.clip(draws, 0, 1), {"distribution": f"{f['mean']:.3f} + {f['se']:.3f} * t({f['df']:.0f})",
+        scale = spec.get("band_scale", 1)   # > 1 widens the prediction interval (calibrated-ranges check)
+        if not np.isfinite(scale) or scale <= 0:
+            raise ValueError("band_scale must be a positive finite number")
+        draws = f["mean"] + scale * (draws - f["mean"])
+        return np.clip(draws, 0, 1), {"distribution": f"{f['mean']:.3f} + {scale * f['se']:.3f} * t({f['df']:.0f})",
                                       "mode": f["mean"], "source": "EEA EV share trend"}
 
     if spec["method"] == "iea_volume":
@@ -125,7 +129,8 @@ def build(cfg, drv, only=None, variant=None):
     for key, spec in cfg["scenarios"].items():
         if only and key not in only:
             continue
-        ev_spec = {**spec["ev_share"], **({"market": v["market"]} if "market" in v else {})}
+        ev_spec = {**spec["ev_share"], **({"market": v["market"]} if "market" in v else {}),
+                   **({"band_scale": v["ev_band_scale"]} if "ev_band_scale" in v else {})}
         ev, info = ev_share_draws(ev_spec, drv, cfg, stream(seed, f"ev_share/{key}"))
         f_end = phev_part_end(v.get("phev_part", spec["phev_part"]), iea_f)
         f = model.phev_part_path(years, y["base"], start["phev_part"], y["end"], f_end)

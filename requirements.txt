@@ -4,5 +4,6 @@ scipy==1.18.1
 matplotlib==3.10.3
 pyparsing==3.2.5  # Matplotlib 3.10.x compatibility; 3.3 emits deprecated font parser APIs
 pyyaml==6.0.3
+scikit-learn==1.9.1   # model selection: ridge, random forest, gradient boosting
 requests>=2.31   # only for --refresh-data
 pytest>=8
