@@ -162,7 +162,7 @@ To add or change a scenario, edit `config.yaml`; no code changes are needed.
 
 - At the current pace the market is 36 g/km above the 2030 target (90%: 21–51) and 73 g/km above the 2035 target in force.
 - The choice of scenario matters more than the uncertainty within it. In 2030, Slow and CPS are 62 g/km apart, while the 90% band inside one scenario is 18–30 g/km wide.
-- No scenario meets the 2035 target of 0 g/km, because a few plug-in hybrids remain even in CPS. STEPS ends close to the proposed 11 g/km, so it matches the proposed 90% cut rather than the 100% in current law.
+- No scenario meets the 2035 target of 0 g/km, because some combustion cars and plug-in hybrids are still sold, even in CPS. STEPS ends close to the proposed 11 g/km, so it matches the proposed 90% cut rather than the 100% in current law.
 - The 2025 average (98.5 g/km) is already above the 93.6 g/km target. That alone is not a compliance failure: compliance is per manufacturer, averaged over 2025–2027 (Regulation 2025/1214), with pooling.
 
 #### Why the history looks like steps
@@ -306,7 +306,7 @@ This is an indicator, not a forecast of fines: it is what the market would pay i
 
 ### How far is the market from the trajectory?
 
-At the 2021–2025 pace it is far off: about 86 g/km in 2030 against a 49.5 g/km target (+36 g/km, 1% of draws meeting it), and still about 73 g/km in 2035. Both IEA scenarios reach the 2030 target with today's official PHEV values: Stated Policies only just (48 g/km, 61% of draws), Current Policies comfortably (24 g/km). Once the new PHEV test rules apply, Stated Policies misses it in most draws (9% meet it). Stated Policies ends near the proposed 11 g/km in 2035, and only Current Policies gets close to 0. No scenario reaches exactly 0 g/km, because some plug-in hybrids remain.
+At the 2021–2025 pace it is far off: about 86 g/km in 2030 against a 49.5 g/km target (+36 g/km, 1% of draws meeting it), and still about 73 g/km in 2035. Both IEA scenarios reach the 2030 target with today's official PHEV values: Stated Policies only just (48 g/km, 61% of draws), Current Policies comfortably (24 g/km). Once the new PHEV test rules apply, Stated Policies misses it in most draws (9% meet it). Stated Policies ends near the proposed 11 g/km in 2035, and only Current Policies gets close to 0. No scenario reaches exactly 0 g/km, because some combustion cars and plug-in hybrids are still sold.
 
 ### How much of the gap comes from each lever?
 
