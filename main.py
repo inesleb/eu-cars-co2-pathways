@@ -128,7 +128,7 @@ def main(argv=None):
 
     # 5b. model selection: rolling-origin cross-validation of the EV-share models (countries + EU total)
     cv, cv_summary, cv_coverage = ms.run(eea, cfg)
-    # Lecture 4, fix 2: widen the trend's EV-share interval to its cross-validated coverage and rerun
+    # widen the trend's EV-share interval to its cross-validated coverage and rerun (calibrated-ranges check)
     band_factor = ms.calibration_factor(cv, y["history_start"])
     calibrated = ms.calibrated_ranges(cfg, drv, targets, band_factor, horizons)
     recent = cv_coverage[(cv_coverage.scope == "countries") & (cv_coverage.origins != "all origins")]

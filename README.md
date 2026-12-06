@@ -237,7 +237,7 @@ The Slow scenario projects the EV share with a straight line on 2021–2025. To 
 | S-curve extrapolated from the trend | 7.3 | 13.9 | 18.9 |
 | Exponential | 11.5 | 24.1 | 32.3 |
 
-- The straight line ranks first or second at every horizon. Ridge regression ties with it; random forest and gradient boosting do not beat it beyond one year: with five yearly points per country, flexible models have little more to learn than the trend.
+- The straight line ranks first or second at every horizon. Ridge regression is slightly better two and three years ahead (by 0.2–0.3 points) but worse one year ahead; random forest and gradient boosting do not beat it at any horizon: with five yearly points per country, flexible models have little more to learn than the trend.
 - Extrapolating an S-curve or exponential growth from the trend overshoots badly, because the 2020–2021 jump makes the growth look faster than it stayed. Our STEPS and CPS S-curves are not extrapolated: they are pinned to an IEA-based 2030 share and a 2035 end point.
 - For the EU total alone (4–6 forecasts per horizon), keeping the last value does slightly better (9.8 against 11.0 points three years ahead), but across countries the same model under-predicts by 12 points on average at three years. The sample is too small to choose on.
 - Combustion-car CO₂ is not cross-validated: consistent WLTP values start in 2019–2020, too short for this test, and that input moves the 2030 result by only about 2 g/km (section 5).
@@ -251,18 +251,18 @@ A 90% prediction interval should catch about 90% of outcomes. The same cross-val
 | All origins 2019–2024 | 64% (103 of 162) | 49% (66 of 135) | 46% (50 of 108) |
 | Origins 2021–2024, after the 2020–21 jump | 79% (85 of 108) | 68% (55 of 81) | 74% (40 of 54) |
 
-- **The bands are too narrow.** Even for fits that already include the 2020–2021 jump, as the pipeline's 2021–2025 fit does, they catch 68–79% of outcomes, not 90%. With all origins, most misses are *above* the band: EV sales grew faster than the trend said.
+- The bands are too narrow: even for fits that already include the 2020–2021 jump, as the pipeline's 2021–2025 fit does, they catch 68–79% of outcomes, not 90%. With all origins, most misses are *above* the band: EV sales grew faster than the trend said.
 - Bands fitted on 2015–2019 caught only 6% of outcomes: no trend on pre-2020 data could see the jump coming. This is the same structural break that made the trend on average CO₂ fail (Lab 5).
 - So the Slow scenario's 90% interval understates its uncertainty. The STEPS and CPS ranges come from the market-size spread, not from this band. The combustion-car band uses the same method and cannot be checked (too few years); it is probably too narrow too, but that input matters little (section 5).
 
-**Correction (calibrated ranges).** The pipeline measures how much the band must be widened to catch 90% of outcomes (the 90th percentile of each miss relative to the band's half-width, on the country forecasts from 2021 on): **×1.59**. It then reruns the Slow scenario with its EV-share band widened by that factor (`calibrated_ranges.csv`):
+To correct for this, the pipeline measures how much the band must be widened to catch 90% of outcomes (the 90th percentile of each miss relative to the band's half-width, on the country forecasts from 2021 on): **×1.59**. It then reruns the Slow scenario with its EV-share band widened by that factor (`calibrated_ranges.csv`):
 
 | Slow scenario | 2030 median | 2030 90% interval | Draws meeting 49.5 | 2035 90% interval |
 |---|---|---|---|---|
 | As reported | 85.5 | 70.6–100.1 | 1% | 44.8–100.3 |
 | Calibrated ranges | 85.5 | 62.2–108.0 | 2% | 32.6–111.1 |
 
-The range widens by about 8 g/km on each side, but the conclusion holds: at the current pace the market misses the 2030 target in 98% of draws. We keep the original bands in the main results and report this as a check, because the factor itself rests on six origin years.
+The range widens by about 8 g/km on each side, but the conclusion holds: at the current pace the market misses the 2030 target in 98% of draws. We keep the original bands in the main results and report this as a check, because the factor rests on four origin years (2021–2024) and on national forecasts one to three years ahead, while the Slow scenario projects the EU total five and ten years ahead.
 - Country forecasts for the same year share common shocks (such as the 2024 German subsidy cut), so these rates are less precise than their counts suggest.
 
 ### 5. Sensitivity: which assumptions matter
