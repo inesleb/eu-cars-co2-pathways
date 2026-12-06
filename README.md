@@ -53,6 +53,7 @@ src/
 tests/                pytest checks
 .github/workflows/    at every push to main: runs the tests and main.py, and checks the paper compiles in 5 pages
 paper/                the 5-page paper: main.tex (LaTeX source) and main.pdf
+presentation/         the 10-slide business presentation (business_presentation.pdf)
 data/                 input data and the scripts that download it (see data/README.md)
 results/              outputs, rebuilt by main.py: tables/*.csv, figures/*.png, run_info.json
 labs/lab5/            the exploratory notebook the pipeline was built from
