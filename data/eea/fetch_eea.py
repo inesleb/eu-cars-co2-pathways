@@ -10,8 +10,6 @@ Sources (DISCODATA, database CO2Emission, schema `latest`):
   * 2025: table co2cars_2025Pv31 (provisional, the only version published so far)
 
 Run once:  python data/eea/fetch_eea.py
-Carmaker level (2021-2025, EU-27 only, one row per year x manufacturer x pool x fuel type x fuel mode,
-written to eea_manufacturers.csv):  python data/eea/fetch_eea.py --manufacturers
 """
 import sys
 import time
@@ -24,10 +22,6 @@ import requests
 
 URL = "https://discodata.eea.europa.eu/sql"
 OUT = Path(__file__).parent / "eea_summary.csv"
-MAN_OUT = Path(__file__).parent / "eea_manufacturers.csv"
-EU27 = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
-        "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"]
-MAN_YEARS = range(2021, 2026)   # WLTP years: the carmaker analysis uses 2021-2025
 
 SOURCES = {y: ("co2cars", "F") for y in range(2010, 2022)}
 SOURCES.update({2022: ("co2cars_2022Fv26", None), 2023: ("co2cars_2023Fv28", None),
@@ -58,25 +52,6 @@ GROUP BY c.Year, c.MS, c.Ft, c.Fm
 """
 
 
-# Carmaker level, grouped by member state, harmonised manufacturer name (Mh) and compliance pool (Mp),
-# like the main query; EU-27 is kept and summed over countries locally (see eu27_only).
-# Mt is the WLTP test mass (kg) used in the per-manufacturer target formula.
-MAN_QUERY = f"""
-SELECT c.Year AS year, c.MS AS country, c.Mh AS mh, c.Mp AS mp, c.Ft AS ft, c.Fm AS fm, SUM(c.R) AS regs,
-       {wsum("wltp", WLTP)}, {wsum("tmass", "c.Mt")}, {wsum("mass", "c.[M (kg)]")}
-FROM [CO2Emission].[latest].[{{table}}] c
-WHERE c.Year = {{year}} {{status}}
-GROUP BY c.Year, c.MS, c.Mh, c.Mp, c.Ft, c.Fm
-"""
-
-
-def eu27_only(df):
-    """Keep EU-27 member states and add up their rows: one row per year x manufacturer x pool x fuel."""
-    keys = ["year", "mh", "mp", "ft", "fm"]
-    df = df[df.country.isin(EU27)].drop(columns="country")
-    return df.fillna({k: "" for k in keys}).groupby(keys, as_index=False).sum(numeric_only=True)
-
-
 def run(query, page_size=5000, session=None, retries=3, pause=10):
     """Fetch paginated EEA SQL records, rejecting HTTP and malformed responses."""
     http = session if session is not None else requests
@@ -104,40 +79,28 @@ def run(query, page_size=5000, session=None, retries=3, pause=10):
         page += 1
 
 
-def fetch(template, years, out_path, post=None):
-    """Run `template` for every year, check the result and write it atomically to `out_path`.
-    `post`, if given, reshapes each year's rows before they are checked and saved."""
+if __name__ == "__main__":
     frames = []
-    for year in years:
-        table, status = SOURCES[year]
+    for year, (table, status) in SOURCES.items():
         t0 = time.time()
-        q = template.format(table=table, year=year, status=f"AND c.Status = '{status}'" if status else "")
+        q = QUERY.format(table=table, year=year, status=f"AND c.Status = '{status}'" if status else "")
         df = pd.DataFrame(run(q))
-        if post is not None and not df.empty:
-            df = post(df)
         if df.empty:
             raise RuntimeError(f"{year}: query returned no rows")
         print(f"{year}: {len(df):>5} groups, {df.regs.sum():>12,.0f} registrations ({time.time() - t0:.0f}s)")
         frames.append(df)
     out = pd.concat(frames, ignore_index=True)
-    if out.empty or set(out.year.astype(int)) != set(years):
+    if out.empty or set(out.year.astype(int)) != set(SOURCES):
         raise ValueError("EEA refresh incomplete: missing annual data; original input preserved")
     if (pd.to_numeric(out.regs, errors="coerce").isna() | (pd.to_numeric(out.regs, errors="coerce") < 0)).any():
         raise ValueError("EEA refresh contains invalid registration counts")
-    out_path.parent.mkdir(exist_ok=True)
-    fd, temp_path = tempfile.mkstemp(prefix=".eea-refresh-", suffix=".csv", dir=out_path.parent)
+    OUT.parent.mkdir(exist_ok=True)
+    fd, temp_path = tempfile.mkstemp(prefix=".eea-refresh-", suffix=".csv", dir=OUT.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
             out.to_csv(handle, index=False)
-        os.replace(temp_path, out_path)
+        os.replace(temp_path, OUT)
     finally:
         if os.path.exists(temp_path):
             os.unlink(temp_path)
-    print("saved", out_path, out.shape)
-
-
-if __name__ == "__main__":
-    if "--manufacturers" in sys.argv[1:]:
-        fetch(MAN_QUERY, list(MAN_YEARS), MAN_OUT, post=eu27_only)
-    else:
-        fetch(QUERY, list(SOURCES), OUT)
+    print("saved", OUT, out.shape)
